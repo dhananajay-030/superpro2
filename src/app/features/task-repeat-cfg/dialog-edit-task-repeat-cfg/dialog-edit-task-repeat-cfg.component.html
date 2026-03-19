@@ -1,0 +1,90 @@
+<form
+  (submit)="$event.preventDefault(); save()"
+  class="dialog-help-wrapper"
+>
+  <h1 mat-dialog-title>
+    <mat-icon>repeat</mat-icon>
+    {{
+      isEdit()
+        ? (T.F.TASK_REPEAT.D_EDIT.EDIT | translate)
+        : (T.F.TASK_REPEAT.D_EDIT.ADD | translate)
+    }}
+  </h1>
+
+  <mat-dialog-content>
+    @if (repeatCfgId(); as cfgId) {
+      <repeat-task-heatmap [repeatCfgId]="cfgId" />
+    }
+
+    <div class="form-wrapper">
+      <formly-form
+        (modelChange)="repeatCfg.set($event)"
+        [form]="formGroup1()"
+        [fields]="essentialFormFields()"
+        [model]="repeatCfg()"
+      ></formly-form>
+
+      <collapsible [title]="T.F.TASK_REPEAT.D_EDIT.ADVANCED_CFG | translate">
+        <chip-list-input
+          (addItem)="addTag($event)"
+          (addNewItem)="addNewTag($event)"
+          (removeItem)="removeTag($event)"
+          [label]="T.F.TASK_REPEAT.D_EDIT.TAG_LABEL | translate"
+          [model]="repeatCfg().tagIds"
+          [suggestions]="tagSuggestions()"
+        ></chip-list-input>
+
+        <formly-form
+          (modelChange)="repeatCfg.set($event)"
+          [form]="formGroup2()"
+          [fields]="advancedFormFields()"
+          [model]="repeatCfg()"
+        ></formly-form>
+      </collapsible>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button
+      (click)="close()"
+      color="primary"
+      mat-button
+      type="button"
+    >
+      {{ T.G.CANCEL | translate }}
+    </button>
+
+    @if (isEdit()) {
+      @if (canRemoveInstance()) {
+        <button
+          (click)="deleteInstance()"
+          color="primary"
+          mat-stroked-button
+          type="button"
+        >
+          <mat-icon>event_busy</mat-icon>
+          {{ removeInstanceButtonText() }}
+        </button>
+      }
+      <button
+        (click)="remove()"
+        color="primary"
+        mat-stroked-button
+        type="button"
+      >
+        <mat-icon>delete_forever</mat-icon>
+        {{ T.G.REMOVE | translate }}
+      </button>
+    }
+
+    <button
+      [disabled]="!formGroup1().valid || !formGroup2().valid || isLoading()"
+      color="primary"
+      mat-stroked-button
+      type="submit"
+    >
+      <mat-icon>save</mat-icon>
+      {{ T.G.SAVE | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>
